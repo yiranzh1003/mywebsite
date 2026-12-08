@@ -126,39 +126,25 @@
     "text": "Sources\nData: IPUMS CPS, 2025 ASEC. Variable documentation: NCHILD, WKSWORK1, UHRSWORKLY, INCWAGE, and ASECWT. Code, data access, and replication instructions are documented in README.md."
   },
   {
-    "objectID": "blog/posts/post1/index.html",
-    "href": "blog/posts/post1/index.html",
-    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
+    "objectID": "blog/posts/post10/index.html",
+    "href": "blog/posts/post10/index.html",
+    "title": "How Close Can a Model Get to the Sale Price of an Ames Home?",
     "section": "",
-    "text": "Gross Domestic Product (GDP) is one of the most familiar measures in economics. But there is something about GDP accounting that initially seems strange: economists can calculate GDP in three different ways—the production approach, the expenditure approach, and the income approach—and, in principle, obtain exactly the same answer.\nAt first, these approaches seem to measure completely different things. The production approach asks how much value an economy produces. The expenditure approach asks how much is spent on final goods and services. The income approach asks how much income is generated in the production process. Why should these three numbers be equal?"
+    "text": "A buyer sees two homes with similar square footage and very different asking prices. Before touring either one, it would help to have a rough sense of what homes with those features actually sell for. I used residential sales in Ames, Iowa, to ask a narrower question: how much does a model improve on the historical median when it predicts sale prices for the following year? On 341 sales from 2010, gradient boosting missed the actual price by about $16,799 on average, versus $52,386 for the historical median.\nTo make that comparison, I used Dean De Cock’s Ames Housing dataset, which describes 2,930 residential sales from 2006 through 2010. The target is the recorded sale price in dollars. I chose 11 property characteristics that could in principle be collected before a sale, including above-ground living area, the overall quality rating, construction year and neighborhood. Quality is the dataset’s rating of materials and finish, so a buyer would need a comparable rating to use the model. I left out the parcel identifier, sale type and sale condition.\nSince the estimate would be made before the sale, the models had to learn from earlier transactions. I trained on 2,589 sales from 2006–2009 and reserved every 2010 observation for the final test. To tune the models, I first trained on 2006 and validated on 2007. Then I added 2007 to the training data and validated on 2008, and repeated the process for 2009. Each round learned its own missing-value replacements, scaling and category indicators from its training years. I picked settings by average validation mean absolute error (MAE), giving each validation year equal weight. For the final comparison, I refit the tuned models on all four training years and evaluated them on the 2010 sales.\nThe simplest estimate from those four years was the historical median of $161,500, applied to every home. I compared it with two models that could adjust the estimate for a home’s characteristics. Ridge regression gives each feature an additive contribution and penalizes large coefficients. Gradient boosting builds a series of small trees, each correcting errors left by earlier trees. The trees can learn, for example, that an extra 200 square feet has different predictive value for different kinds of homes. I tuned the ridge penalty and the boosting learning rate, tree depth and number of trees.\nThe first chart shows how much those adjustments helped. MAE measures the average size of a miss in dollars, whether a prediction is too high or too low. Ridge brought it down to $19,521. Boosting improved on ridge by about $2,723 per sale, or 14%. The ranking also held under root mean squared error (RMSE), which puts more weight on large misses. RMSE was $24,976 for boosting, $28,558 for ridge and $75,344 for the median. Boosting already had the lowest average validation MAE, about $17,862, and it retained that lead in the later sales.\n\n\n\nFigure 1. Average size of a sale-price prediction error in 2010. Shorter bars indicate better predictions.\n\n\nThat improvement raised a question I would want answered before using the estimate. Which details about a home mattered most to the model? To find out, I shuffled one feature at a time across the 2010 homes and measured how much prediction error increased, averaging each result over 20 shuffles. Shuffling overall quality raised MAE by about $14,130, while shuffling above-ground living area raised it by $10,865. Basement area came third, with an increase of about $5,875.\n\n\n\nFigure 2. The six inputs whose shuffling increased the boosting model’s average prediction error the most in 2010.\n\n\nFor someone checking an estimate, this ranking suggests paying particular attention to whether the home’s square footage and quality rating are recorded accurately. It also has a narrower meaning than a ranking of what buyers value. Neighborhood may share predictive information with features such as year built or home size, and the shuffling exercise gives no estimate of what a renovation would add to the sale price.\nI would use boosting for an initial price check in this setting. It was the strongest model in validation, and its lead over ridge held when the next year’s sales came in. The test covers one city and one year. For a specific home, an average miss of roughly $17,000 leaves enough room for recent comparable sales to matter when deciding what to offer."
   },
   {
-    "objectID": "blog/posts/post1/index.html#three-different-questions-one-answer",
-    "href": "blog/posts/post1/index.html#three-different-questions-one-answer",
-    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
+    "objectID": "blog/index.html",
+    "href": "blog/index.html",
+    "title": "Blog",
     "section": "",
-    "text": "Gross Domestic Product (GDP) is one of the most familiar measures in economics. But there is something about GDP accounting that initially seems strange: economists can calculate GDP in three different ways—the production approach, the expenditure approach, and the income approach—and, in principle, obtain exactly the same answer.\nAt first, these approaches seem to measure completely different things. The production approach asks how much value an economy produces. The expenditure approach asks how much is spent on final goods and services. The income approach asks how much income is generated in the production process. Why should these three numbers be equal?"
+    "text": "How Close Can a Model Get to the Sale Price of an Ames Home?\n\n\n\n\n\n\n\n\n\n\n\nDec 7, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nMy Portfolio Was 42% Nvidia. Could a Model Have Helped?\n\n\n\n\n\n\n\n\n\n\n\nNov 15, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nIs the Average Wait Longer Than 10 Minutes?\n\n\n\n\n\n\n\n\n\n\n\nNov 1, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Economic Growth Always Mean Longer Lives?\n\n\n\n\n\n\n\n\n\n\n\nOct 26, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nHow Income Measurement Changes the Father–Son Earnings Link\n\n\n\n\n\n\n\n\n\n\n\nOct 22, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Lower Rent Mean Affordable Housing?\n\n\nMapping rent and renter burdens in Philadelphia\n\n\n\n\n\n\n\n\nOct 19, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nWhy the House Price Is Only Half the Story\n\n\n\n\n\n\n\n\n\n\n\nOct 6, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nParenthood and the Gender Earnings Gap\n\n\n\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nGrowth, Job Openings, and Entry Barriers: Exploring Bright Outlook Careers\n\n\n\n\n\n\n\n\n\n\n\nSep 21, 2026\n\n\nyiran zhang\n\n\n\n\n\n\n\n\n\n\n\n\nOne Economy, Three Measures: Why Can GDP Be Measured Three Ways?\n\n\n\n\n\n\n\n\n\n\n\nSep 14, 2026\n\n\n\n\n\nNo matching items"
   },
   {
-    "objectID": "blog/posts/post1/index.html#following-one-transaction",
-    "href": "blog/posts/post1/index.html#following-one-transaction",
-    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
-    "section": "Following One Transaction",
-    "text": "Following One Transaction\nConsider a simple example. Suppose I buy a loaf of bread from a bakery for $5. From the expenditure side, this is straightforward: I have spent $5 on a final consumption good, so it contributes $5 to consumption.\nFrom the production side, we measure the value added in producing the bread. If the bakery uses $2 of flour produced by another firm and sells the bread for $5, the bakery adds $3 of value. The flour producer contributes the other $2. Across the whole production chain, total value added is therefore still $5. This is why GDP counts value added rather than simply adding up every transaction: otherwise intermediate goods such as flour would be counted twice.\nFinally, the value created through production generates income. Across the entire production chain, the $5 of value added ultimately appears as income, such as wages and profits. Thus, the same economic activity appears as $5 of production, $5 of expenditure, and $5 of income.\n\\[\n\\text{Production} = \\text{Expenditure} = \\text{Income}\n\\]"
-  },
-  {
-    "objectID": "blog/posts/post1/index.html#what-if-nobody-buys-the-bread",
-    "href": "blog/posts/post1/index.html#what-if-nobody-buys-the-bread",
-    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
-    "section": "What If Nobody Buys the Bread?",
-    "text": "What If Nobody Buys the Bread?\nNow consider a less intuitive case. Suppose the $5 loaf is produced, but nobody buys it before the end of the accounting period. Has GDP fallen by $5?\nNo. The production approach has not changed: the bread was still produced during the period. What changes is its classification under the expenditure approach. Instead of appearing as $5 of consumption, the unsold bread is recorded as $5 of inventory investment. Therefore, total GDP is unchanged.\n\\[\nC \\downarrow \\$5,\\qquad I_{\\text{inventory}} \\uparrow \\$5\n\\]\nThe income approach also remains consistent. Income generated by production does not require the final product to have already been sold for cash. The unsold bread becomes an inventory asset of the firm. In national accounting, what matters is that production occurred during the period.\nThis reveals an important distinction: GDP measures current production, not simply current sales or cash receipts."
-  },
-  {
-    "objectID": "blog/posts/post1/index.html#the-takeaway",
-    "href": "blog/posts/post1/index.html#the-takeaway",
-    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
-    "section": "The Takeaway",
-    "text": "The Takeaway\nThe three approaches to GDP are not three unrelated ways of estimating the economy. They are three perspectives on the same economic activity. Production creates value, expenditure purchases final output, and the production process generates income.\nOnce we follow a transaction through the economy, the identity becomes much less mysterious:\n\\[\n\\boxed{\\text{Production} = \\text{Expenditure} = \\text{Income}}\n\\]\nThe equality is not a coincidence. It is built into the way economic transactions connect buyers, producers, and income earners."
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "About this site\n\n1 + 1\n\n[1] 2"
   },
   {
     "objectID": "bio.html",
@@ -196,18 +182,39 @@
     "text": "student@email.edu"
   },
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
+    "objectID": "blog/posts/post1/index.html",
+    "href": "blog/posts/post1/index.html",
+    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
     "section": "",
-    "text": "About this site\n\n1 + 1\n\n[1] 2"
+    "text": "Gross Domestic Product (GDP) is one of the most familiar measures in economics. But there is something about GDP accounting that initially seems strange: economists can calculate GDP in three different ways—the production approach, the expenditure approach, and the income approach—and, in principle, obtain exactly the same answer.\nAt first, these approaches seem to measure completely different things. The production approach asks how much value an economy produces. The expenditure approach asks how much is spent on final goods and services. The income approach asks how much income is generated in the production process. Why should these three numbers be equal?"
   },
   {
-    "objectID": "blog/index.html",
-    "href": "blog/index.html",
-    "title": "Blog",
+    "objectID": "blog/posts/post1/index.html#three-different-questions-one-answer",
+    "href": "blog/posts/post1/index.html#three-different-questions-one-answer",
+    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
     "section": "",
-    "text": "My Portfolio Was 42% Nvidia. Could a Model Have Helped?\n\n\n\n\n\n\n\n\n\n\n\nNov 15, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nIs the Average Wait Longer Than 10 Minutes?\n\n\n\n\n\n\n\n\n\n\n\nNov 1, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Economic Growth Always Mean Longer Lives?\n\n\n\n\n\n\n\n\n\n\n\nOct 26, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nHow Income Measurement Changes the Father–Son Earnings Link\n\n\n\n\n\n\n\n\n\n\n\nOct 22, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nDoes Lower Rent Mean Affordable Housing?\n\n\nMapping rent and renter burdens in Philadelphia\n\n\n\n\n\n\n\n\nOct 19, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nWhy the House Price Is Only Half the Story\n\n\n\n\n\n\n\n\n\n\n\nOct 6, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nParenthood and the Gender Earnings Gap\n\n\n\n\n\n\n\n\n\n\n\nSep 28, 2026\n\n\nYiran Zhang\n\n\n\n\n\n\n\n\n\n\n\n\nGrowth, Job Openings, and Entry Barriers: Exploring Bright Outlook Careers\n\n\n\n\n\n\n\n\n\n\n\nSep 21, 2026\n\n\nyiran zhang\n\n\n\n\n\n\n\n\n\n\n\n\nOne Economy, Three Measures: Why Can GDP Be Measured Three Ways?\n\n\n\n\n\n\n\n\n\n\n\nSep 14, 2026\n\n\n\n\n\nNo matching items"
+    "text": "Gross Domestic Product (GDP) is one of the most familiar measures in economics. But there is something about GDP accounting that initially seems strange: economists can calculate GDP in three different ways—the production approach, the expenditure approach, and the income approach—and, in principle, obtain exactly the same answer.\nAt first, these approaches seem to measure completely different things. The production approach asks how much value an economy produces. The expenditure approach asks how much is spent on final goods and services. The income approach asks how much income is generated in the production process. Why should these three numbers be equal?"
+  },
+  {
+    "objectID": "blog/posts/post1/index.html#following-one-transaction",
+    "href": "blog/posts/post1/index.html#following-one-transaction",
+    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
+    "section": "Following One Transaction",
+    "text": "Following One Transaction\nConsider a simple example. Suppose I buy a loaf of bread from a bakery for $5. From the expenditure side, this is straightforward: I have spent $5 on a final consumption good, so it contributes $5 to consumption.\nFrom the production side, we measure the value added in producing the bread. If the bakery uses $2 of flour produced by another firm and sells the bread for $5, the bakery adds $3 of value. The flour producer contributes the other $2. Across the whole production chain, total value added is therefore still $5. This is why GDP counts value added rather than simply adding up every transaction: otherwise intermediate goods such as flour would be counted twice.\nFinally, the value created through production generates income. Across the entire production chain, the $5 of value added ultimately appears as income, such as wages and profits. Thus, the same economic activity appears as $5 of production, $5 of expenditure, and $5 of income.\n\\[\n\\text{Production} = \\text{Expenditure} = \\text{Income}\n\\]"
+  },
+  {
+    "objectID": "blog/posts/post1/index.html#what-if-nobody-buys-the-bread",
+    "href": "blog/posts/post1/index.html#what-if-nobody-buys-the-bread",
+    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
+    "section": "What If Nobody Buys the Bread?",
+    "text": "What If Nobody Buys the Bread?\nNow consider a less intuitive case. Suppose the $5 loaf is produced, but nobody buys it before the end of the accounting period. Has GDP fallen by $5?\nNo. The production approach has not changed: the bread was still produced during the period. What changes is its classification under the expenditure approach. Instead of appearing as $5 of consumption, the unsold bread is recorded as $5 of inventory investment. Therefore, total GDP is unchanged.\n\\[\nC \\downarrow \\$5,\\qquad I_{\\text{inventory}} \\uparrow \\$5\n\\]\nThe income approach also remains consistent. Income generated by production does not require the final product to have already been sold for cash. The unsold bread becomes an inventory asset of the firm. In national accounting, what matters is that production occurred during the period.\nThis reveals an important distinction: GDP measures current production, not simply current sales or cash receipts."
+  },
+  {
+    "objectID": "blog/posts/post1/index.html#the-takeaway",
+    "href": "blog/posts/post1/index.html#the-takeaway",
+    "title": "One Economy, Three Measures: Why Can GDP Be Measured Three Ways?",
+    "section": "The Takeaway",
+    "text": "The Takeaway\nThe three approaches to GDP are not three unrelated ways of estimating the economy. They are three perspectives on the same economic activity. Production creates value, expenditure purchases final output, and the production process generates income.\nOnce we follow a transaction through the economy, the identity becomes much less mysterious:\n\\[\n\\boxed{\\text{Production} = \\text{Expenditure} = \\text{Income}}\n\\]\nThe equality is not a coincidence. It is built into the way economic transactions connect buyers, producers, and income earners."
   },
   {
     "objectID": "blog/posts/post2/index.html",
