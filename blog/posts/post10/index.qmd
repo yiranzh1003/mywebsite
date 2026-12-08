@@ -1,0 +1,30 @@
+---
+title: "How Close Can a Model Get to the Sale Price of an Ames Home?"
+author: "Yiran Zhang"
+date: "2026-12-07"
+date-format: "MMMM D, YYYY"
+categories: [Housing, Machine Learning, Price Prediction]
+format:
+  html:
+    embed-resources: true
+---
+
+A buyer sees two homes with similar square footage and very different asking prices. Before touring either one, it would help to have a rough sense of what homes with those features actually sell for. I used residential sales in Ames, Iowa, to ask a narrower question: **how much does a model improve on the historical median when it predicts sale prices for the following year?** On 341 sales from 2010, gradient boosting missed the actual price by about **$16,799 on average**, versus $52,386 for the historical median.
+
+To make that comparison, I used [Dean De Cock’s Ames Housing dataset](https://doi.org/10.1080/10691898.2011.11889627), which describes 2,930 residential sales from 2006 through 2010. The target is the recorded sale price in dollars. I chose 11 property characteristics that could in principle be collected before a sale, including above-ground living area, the overall quality rating, construction year and neighborhood. Quality is the dataset’s rating of materials and finish, so a buyer would need a comparable rating to use the model. I left out the parcel identifier, sale type and sale condition.
+
+Since the estimate would be made before the sale, the models had to learn from earlier transactions. I trained on 2,589 sales from 2006–2009 and reserved every 2010 observation for the final test. To tune the models, I first trained on 2006 and validated on 2007. Then I added 2007 to the training data and validated on 2008, and repeated the process for 2009. Each round learned its own missing-value replacements, scaling and category indicators from its training years. I picked settings by average validation mean absolute error (MAE), giving each validation year equal weight. For the final comparison, I refit the tuned models on all four training years and evaluated them on the 2010 sales.
+
+The simplest estimate from those four years was the historical median of $161,500, applied to every home. I compared it with two models that could adjust the estimate for a home’s characteristics. Ridge regression gives each feature an additive contribution and penalizes large coefficients. Gradient boosting builds a series of small trees, each correcting errors left by earlier trees. The trees can learn, for example, that an extra 200 square feet has different predictive value for different kinds of homes. I tuned the ridge penalty and the boosting learning rate, tree depth and number of trees.
+
+The first chart shows how much those adjustments helped. MAE measures the average size of a miss in dollars, whether a prediction is too high or too low. Ridge brought it down to **$19,521**. Boosting improved on ridge by about **$2,723 per sale**, or **14%**. The ranking also held under root mean squared error (RMSE), which puts more weight on large misses. RMSE was $24,976 for boosting, $28,558 for ridge and $75,344 for the median. Boosting already had the lowest average validation MAE, about $17,862, and it retained that lead in the later sales.
+
+![Figure 1. Average size of a sale-price prediction error in 2010. Shorter bars indicate better predictions.](results/model_comparison.png)
+
+That improvement raised a question I would want answered before using the estimate. Which details about a home mattered most to the model? To find out, I shuffled one feature at a time across the 2010 homes and measured how much prediction error increased, averaging each result over 20 shuffles. Shuffling overall quality raised MAE by about **$14,130**, while shuffling above-ground living area raised it by **$10,865**. Basement area came third, with an increase of about $5,875.
+
+![Figure 2. The six inputs whose shuffling increased the boosting model’s average prediction error the most in 2010.](results/feature_importance.png)
+
+For someone checking an estimate, this ranking suggests paying particular attention to whether the home’s square footage and quality rating are recorded accurately. It also has a narrower meaning than a ranking of what buyers value. Neighborhood may share predictive information with features such as year built or home size, and the shuffling exercise gives no estimate of what a renovation would add to the sale price.
+
+I would use boosting for an initial price check in this setting. It was the strongest model in validation, and its lead over ridge held when the next year’s sales came in. The test covers one city and one year. For a specific home, an average miss of roughly $17,000 leaves enough room for recent comparable sales to matter when deciding what to offer.
