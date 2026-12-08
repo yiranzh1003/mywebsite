@@ -4,6 +4,9 @@ author: "Yiran Zhang"
 date: "2026-12-07"
 date-format: "MMMM D, YYYY"
 categories: [Housing, Machine Learning, Price Prediction]
+image: results/model_comparison.png
+resources:
+  - results/model_comparison.png
 format:
   html:
     embed-resources: true
