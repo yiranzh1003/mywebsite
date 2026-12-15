@@ -1,0 +1,50 @@
+---
+title: "When Treasury Yields Jump, Does the Nasdaq-100 Lose More Than the S&P 500?"
+author: "Yiran Zhang"
+date: "2026-12-14"
+date-format: "MMMM D, YYYY"
+categories: [Equity Risk, Bayesian SVAR, MCMC]
+image: results/responses.png
+format:
+  html:
+    embed-resources: true
+    toc: false
+---
+
+Should I assume the same percentage drop for the Nasdaq-100 and the S&P 500 when I stress-test a portfolio?
+
+In my previous role managing risk for equity derivatives, I used to start with a scenario like a 5% drop in a stock index. I would then reprice the derivatives to estimate the portfolio’s loss. That calculation left one question open. If the same interest rate shock hit both indexes, what decline should I assume for each?
+
+Suppose the Federal Reserve raises rates by 25 basis points, exactly as investors expected. They may have adjusted their portfolios weeks earlier. The two-year Treasury yield could barely move on announcement day, or it could jump if investors now expect rates to stay high for longer.
+
+So I started with a **25-basis-point shock to the two-year Treasury yield** and let the model estimate a separate response for each index. I chose 25 basis points as a stress-test scenario. A move that surprises my model may still be one investors saw coming.
+
+## How I ran the stress test
+
+I used all 106 months from December 2016 through September 2025, including months when yields fell. The 25 basis points came into the analysis only after I estimated the model.
+
+I fitted five linked equations for industrial production, consumer prices, the two-year yield and both stock indexes. Each uses the previous two months of changes in all five variables to predict the next change. That left 103 months for estimation.
+
+A reduced-form vector autoregression (VAR) captures how forecast errors move together. It can’t tell me which market reacted first. My structural VAR (SVAR) assumes yields can react to output and price news within the month, and stocks can react to yields. Feedback from stocks to yields takes at least a month. I therefore isolate the yield shock by removing the part of the yield forecast error explained by that month’s output and price surprises.
+
+My Bayesian prior favors small effects from past changes, especially older ones. The likelihood measures how well different parameters explain the data. Combining them gives a posterior distribution. I used Markov chain Monte Carlo (MCMC) to draw 8,000 sets of parameters from it, carrying estimation uncertainty into the stress test. Four chains agreed closely after warm-up (maximum R-hat of 1.001, minimum bulk effective sample size above 5,800).
+
+For each draw, I compared two paths starting from identical conditions. On one path, I applied a **one-time shock** that lifted the two-year yield 25 basis points above baseline on impact. After that, all five variables, including the yield, evolved according to the equations. The gap between the shocked and baseline paths is the *impulse response*. An index can rise and still finish below its baseline.
+
+## The gap widens over six months
+
+![](results/responses.png){fig-alt="Six months after a 25 basis point yield shock, the Nasdaq-100 is 1.87% below baseline and the S&P 500 is 0.50% below. The median gap widens from 0.35 to 1.36 percentage points."}
+
+Six months after the shock, the median response put the **Nasdaq-100 1.87% below baseline** and the **S&P 500 0.50% below baseline**.
+
+The shaded bands in the top panel overlap. To compare the indexes directly, I subtracted the S&P 500 response from the Nasdaq-100 response within each draw. The lower panel shows how the median shortfall grew from 0.35 percentage points initially to **1.36 points at six months**. It widened only slightly after that, reaching 1.42 points at one year.
+
+At six months, the 90% credible interval for the difference ran from −2.30 to −0.59 percentage points. The Nasdaq-100 response was lower in 99.8% of draws. That percentage describes uncertainty about the average response under the model. It doesn’t give the odds of a profitable trade.
+
+What if stocks move first? When I delayed their response to yields until the following month, the six-month shortfall narrowed to **1.00 percentage point**. The Nasdaq-100 still lagged.
+
+For this medium-term stress test, I would assume a larger drop for the Nasdaq-100. The two indexes differ in more than their technology weights, so I can’t attribute the gap to tech stocks alone.
+
+In my experience managing equity derivatives risk, what happens between month-ends matters. A sharp sell-off can trigger a margin call even if prices recover by month-end. For day-to-day trading risk, I would supplement these estimates with daily or intraday data.
+
+**Data** · [Industrial production](https://fred.stlouisfed.org/series/INDPRO), [CPI](https://fred.stlouisfed.org/series/CPIAUCSL), [two-year yield](https://fred.stlouisfed.org/series/DGS2), [S&P 500](https://fred.stlouisfed.org/series/SP500) and [Nasdaq-100](https://fred.stlouisfed.org/series/NASDAQ100) via FRED. Market series use month-end observations. Index returns exclude dividends.
